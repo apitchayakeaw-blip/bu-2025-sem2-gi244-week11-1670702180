@@ -6,6 +6,9 @@ public class SpawnManager : MonoBehaviour
     public Transform[] spawnPoints;
     public GameObject enemyPrefab;
 
+    public Wave wave;
+    private int spawnedEnemies = 0;
+
     void Start()
     {
         StartCoroutine(SpawnRoutine());

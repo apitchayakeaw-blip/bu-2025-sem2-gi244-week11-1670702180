@@ -12,8 +12,11 @@ public class PlayerController : MonoBehaviour
     private InputAction smashAction;
     private InputAction breakAction;
 
+
+
     public Transform FocalPoint;
     public bool hasPowerUp = false;
+    public bool hasStunPowerUp = false;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -30,6 +33,7 @@ public class PlayerController : MonoBehaviour
     {
         var move = moveAction.ReadValue<Vector2>();
         rb.AddForce(move.y * speed * FocalPoint.forward);
+        
 
         if (breakAction.IsPressed())
         {
@@ -50,6 +54,12 @@ public class PlayerController : MonoBehaviour
                 rb.AddForce(5 * dir.normalized , ForceMode.Impulse);
             }
         }
+
+        if (hasStunPowerUp == true)
+        {
+            var rb = collision.gameObject.GetComponent<Rigidbody>();          
+            rb.isKinematic = true;
+        }
         
     }
 
@@ -59,6 +69,7 @@ public class PlayerController : MonoBehaviour
         {
             hasPowerUp = true;
             Destroy(other.gameObject);
+            
 
             if (countdownRotine != null )
             {
@@ -66,8 +77,27 @@ public class PlayerController : MonoBehaviour
             }
 
             countdownRotine = StartCoroutine(PowerUpCountDown());
+
+            
         }
+
+        if (other.CompareTag("StunPowerUp"))
+        {
+            hasStunPowerUp = true;
+            Destroy(other.gameObject);
+
+            if (countdownRotine != null)
+            {
+                StopCoroutine(countdownRotine);
+            }
+
+            countdownRotine = StartCoroutine(StunPowerUpCountDown());
+
+        }
+
+
     }
+
 
     private Coroutine countdownRotine;
 
@@ -76,4 +106,13 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(10f);
         hasPowerUp = false;
     }
+
+    IEnumerator StunPowerUpCountDown()
+    {
+        yield return new WaitForSeconds(10f);
+        
+        hasPowerUp = false;
+    }
+
+
 }
